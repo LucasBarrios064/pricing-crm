@@ -1,0 +1,57 @@
+### 1) Minorista (cliente 1) compra 3 mouse (producto 2): solo la promo del 12% -> se aprueba sola
+POST http://localhost:8080/api/cotizaciones
+Content-Type: application/json
+
+{
+  "clienteId": 1,
+  "items": [ { "productoId": 2, "cantidad": 3 } ]
+}
+
+### 2) Mayorista (cliente 2) compra 50 teclados (producto 1): 10% + 5% + 12% = 27% -> queda pendiente de aprobación
+POST http://localhost:8080/api/cotizaciones
+Content-Type: application/json
+
+{
+  "clienteId": 2,
+  "items": [ { "productoId": 1, "cantidad": 50 } ]
+}
+
+### 3) Mayorista con 100 teclados y 10 monitores: 15% + 5% + 12% = 32%, el tope lo deja en 30%
+POST http://localhost:8080/api/cotizaciones
+Content-Type: application/json
+
+{
+  "clienteId": 2,
+  "items": [
+    { "productoId": 1, "cantidad": 100 },
+    { "productoId": 3, "cantidad": 10 }
+  ]
+}
+
+### 4) Listar todas las cotizaciones
+GET http://localhost:8080/api/cotizaciones
+
+### 5) Listar solo las pendientes
+GET http://localhost:8080/api/cotizaciones?estado=PENDIENTE_APROBACION
+
+### 6) Ver una cotización
+GET http://localhost:8080/api/cotizaciones/2
+
+### 7) Aprobar una pendiente (cambiá el 2 por el id que corresponda)
+POST http://localhost:8080/api/cotizaciones/2/aprobar
+
+### 8) Rechazar una pendiente
+POST http://localhost:8080/api/cotizaciones/3/rechazar
+
+### Casos de error
+### Cliente inexistente -> 404
+POST http://localhost:8080/api/cotizaciones
+Content-Type: application/json
+
+{ "clienteId": 99, "items": [ { "productoId": 1, "cantidad": 1 } ] }
+
+### Cantidad inválida -> 400 con detalle de campos
+POST http://localhost:8080/api/cotizaciones
+Content-Type: application/json
+
+{ "clienteId": 1, "items": [ { "productoId": 1, "cantidad": 0 } ] }
