@@ -55,3 +55,135 @@ POST http://localhost:8080/api/cotizaciones
 Content-Type: application/json
 
 { "clienteId": 1, "items": [ { "productoId": 1, "cantidad": 0 } ] }
+
+
+########################################################
+### PRODUCTOS
+########################################################
+
+### Listar productos
+GET http://localhost:8080/api/productos
+
+### Listar solo activos
+GET http://localhost:8080/api/productos?soloActivos=true
+
+### Crear producto
+POST http://localhost:8080/api/productos
+Content-Type: application/json
+
+{ "nombre": "Auriculares gamer", "sku": "AUR-001", "precioBase": 75.50 }
+
+### Actualizar producto (cambiá el 4 por el id real)
+PUT http://localhost:8080/api/productos/4
+Content-Type: application/json
+
+{ "nombre": "Auriculares gamer 7.1", "sku": "AUR-001", "precioBase": 80.00 }
+
+### Desactivar producto (baja lógica)
+DELETE http://localhost:8080/api/productos/4
+
+### SKU repetido -> 409
+POST http://localhost:8080/api/productos
+Content-Type: application/json
+
+{ "nombre": "Otro teclado", "sku": "TEC-001", "precioBase": 90 }
+
+########################################################
+### CLIENTES
+########################################################
+
+### Listar clientes
+GET http://localhost:8080/api/clientes
+
+### Crear cliente
+POST http://localhost:8080/api/clientes
+Content-Type: application/json
+
+{ "nombre": "Ana Gómez", "email": "ana@ejemplo.com", "tipo": "MINORISTA" }
+
+### Actualizar cliente (cambiá el 4 por el id real)
+PUT http://localhost:8080/api/clientes/4
+Content-Type: application/json
+
+{ "nombre": "Ana Gómez", "email": "ana@ejemplo.com", "tipo": "VIP" }
+
+### Eliminar cliente (409 si ya tiene cotizaciones)
+DELETE http://localhost:8080/api/clientes/4
+
+########################################################
+### REGLAS DE PRECIO
+########################################################
+
+### Listar reglas
+GET http://localhost:8080/api/reglas
+
+### Crear regla de volumen: 20% desde 200 unidades, no acumulable, prioridad 4
+POST http://localhost:8080/api/reglas
+Content-Type: application/json
+
+{
+  "nombre": "Volumen 200+",
+  "tipo": "VOLUMEN",
+  "porcentajeDescuento": 20,
+  "cantidadMinima": 200,
+  "prioridad": 4,
+  "acumulable": false
+}
+
+### Crear promoción solo para un producto (cambiá fechas y productoId)
+POST http://localhost:8080/api/reglas
+Content-Type: application/json
+
+{
+  "nombre": "Promo mouse enero",
+  "tipo": "PROMOCION",
+  "porcentajeDescuento": 7.5,
+  "productoId": 2,
+  "fechaInicio": "2027-01-01",
+  "fechaFin": "2027-01-31",
+  "acumulable": true
+}
+
+### Actualizar regla (cambiá el 6 por el id real)
+PUT http://localhost:8080/api/reglas/6
+Content-Type: application/json
+
+{
+  "nombre": "Volumen 200+",
+  "tipo": "VOLUMEN",
+  "porcentajeDescuento": 18,
+  "cantidadMinima": 200,
+  "prioridad": 4,
+  "acumulable": false
+}
+
+### Promo auriculares
+POST http://localhost:8080/api/reglas
+Content-Type: application/json
+
+{
+  "nombre": "Promo auriculares",
+  "tipo": "PROMOCION",
+  "porcentajeDescuento": 10,
+  "productoId": 4,
+  "fechaInicio": "2026-12-18",
+  "fechaFin": "2027-01-31",
+  "acumulable": true
+}
+
+### Desactivar regla (baja lógica)
+DELETE http://localhost:8080/api/reglas/6
+
+### Regla de volumen sin cantidad mínima -> 400
+POST http://localhost:8080/api/reglas
+Content-Type: application/json
+
+{ "nombre": "Mal armada", "tipo": "VOLUMEN", "porcentajeDescuento": 10 }
+### Cotización de prueba con la regla nueva
+POST http://localhost:8080/api/cotizaciones
+Content-Type: application/json
+
+{
+  "clienteId": 4,
+  "items": [ { "productoId": 4, "cantidad": 2 } ]
+}
