@@ -46,6 +46,19 @@ public class CotizacionService {
 
     @Transactional
     public CotizacionResponse crear(CotizacionRequest request) {
+        return CotizacionResponse.desde(cotizacionRepository.save(armar(request)));
+    }
+
+    /**
+     * Calcula la cotización completa sin guardarla. Sirve para mostrar el precio y el estado
+     * resultante antes de confirmar (el id y la fecha quedan en null).
+     */
+    @Transactional(readOnly = true)
+    public CotizacionResponse simular(CotizacionRequest request) {
+        return CotizacionResponse.desde(armar(request));
+    }
+
+    private Cotizacion armar(CotizacionRequest request) {
         Cliente cliente = clienteRepository.findById(request.clienteId())
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cliente", request.clienteId()));
 
@@ -84,7 +97,7 @@ public class CotizacionService {
                 ? EstadoCotizacion.PENDIENTE_APROBACION
                 : EstadoCotizacion.APROBADA);
 
-        return CotizacionResponse.desde(cotizacionRepository.save(cotizacion));
+        return cotizacion;
     }
 
     @Transactional(readOnly = true)

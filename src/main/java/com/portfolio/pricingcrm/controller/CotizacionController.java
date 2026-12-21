@@ -33,6 +33,12 @@ public class CotizacionController {
         return cotizacionService.crear(request);
     }
 
+    /** Calcula el precio y el estado resultante sin guardar nada. */
+    @PostMapping("/simular")
+    public CotizacionResponse simular(@Valid @RequestBody CotizacionRequest request) {
+        return cotizacionService.simular(request);
+    }
+
     @GetMapping
     public List<CotizacionResponse> listar(@RequestParam(required = false) EstadoCotizacion estado) {
         return cotizacionService.listar(estado);
